@@ -221,6 +221,8 @@ bool sackNewHi = false;
 // las 9 especies con sprite propio en flash (respaldo sin SD): dex -> indice
 int flashIdxForDex(int16_t dex) {
   static const int8_t IDX[10] = { -1, 3, 4, 5, 0, 1, 2, 6, 7, 8 };
+  if (dex == 25) return SP_PIKACHU;  // inicial extra: tambien con sprite en flash
+  if (dex == 26) return SP_RAICHU;
   return (dex >= 1 && dex <= 9) ? IDX[dex] : -1;
 }
 
@@ -255,11 +257,12 @@ static const uint8_t CRACK2[][2] = { {11,13},{12,14},{11,15},{20,12},{19,13},{20
 static const uint16_t STARS[][2] = { {120,140},{330,120},{370,210},{95,230},{280,90},{160,95} };
 
 bool wasPressed = false;
-// eleccion de inicial (primera partida): Bulbasaur / Charmander / Squirtle, 3 filas
-static const int16_t STARTER_DEX[3] = { 1, 4, 7 };
-#define STARTER_ROW_Y 110
-#define STARTER_ROW_H 70
-#define STARTER_ROW_GAP 8
+// eleccion de inicial (primera partida): Bulbasaur / Charmander / Squirtle / Pikachu, 4 filas
+static const int16_t STARTER_DEX[] = { 1, 4, 7, 25 };
+#define STARTER_COUNT (int)(sizeof(STARTER_DEX) / sizeof(STARTER_DEX[0]))
+#define STARTER_ROW_Y 100
+#define STARTER_ROW_H 64
+#define STARTER_ROW_GAP 6
 // boton-CTA de evolucion (centrado, mitad de pantalla)
 #define EVO_BTN_W 256
 #define EVO_BTN_H 64
@@ -1348,7 +1351,7 @@ void onSwipe(int dir) {
 void onTap(int16_t x, int16_t y) {
   // Serial.printf("TOUCH %d %d\n", x, y);  // diagnostico (silenciado: satura el log)
   if (pet.awaitingStarter()) {  // primera partida: elegir inicial
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < STARTER_COUNT; i++) {
       int ry = STARTER_ROW_Y + i * (STARTER_ROW_H + STARTER_ROW_GAP);
       if (x >= 70 + UI_DX && x <= 396 + UI_DX && y >= ry && y <= ry + STARTER_ROW_H) {
         pet.chooseStarter(STARTER_DEX[i]);
@@ -1574,7 +1577,7 @@ void drawScene(uint8_t biome, uint32_t now, bool night) {
   }
 }
 
-// primera partida: elige inicial entre Bulbasaur / Charmander / Squirtle
+// primera partida: elige inicial entre Bulbasaur / Charmander / Squirtle / Pikachu
 // fondo de los menus a pantalla completa: disco en el AMOLED redondo, rectangulo en panel cuadrado
 static inline void fillBackdrop(uint16_t colour) {
 #if PANEL_ROUND
@@ -1592,17 +1595,17 @@ void renderStarterSelect() {
   setSize(2);
   setCur(centerX(t, 2), 68);
   printT(t);
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < STARTER_COUNT; i++) {
     int16_t d = STARTER_DEX[i];
     const DexEntry &de = DEX_TBL[d];
     int ry = STARTER_ROW_Y + i * (STARTER_ROW_H + STARTER_ROW_GAP);
     gfx->fillRoundRect(70 + UI_DX, ry, 326, STARTER_ROW_H, 14, lerp565(de.accent, UI_WHITE, 6, 8));
     gfx->drawRoundRect(70 + UI_DX, ry, 326, STARTER_ROW_H, 14, de.accent);
     const uint8_t *th = thumbs.get(d);     // miniatura del inicial (si la SD esta lista)
-    if (th) drawThumb(th, 76 + UI_DX, ry - 5, 3, false);
+    if (th) drawThumb(th, 76 + UI_DX, ry + STARTER_ROW_H / 2 - 40, 3, false);  // celda de 80 px centrada en la fila
     gfx->setTextColor(UI_INK);
     setSize(3);
-    setCur(178 + UI_DX, ry + 24);
+    setCur(178 + UI_DX, ry + STARTER_ROW_H / 2 - 12);
     printT(dexName(d));
   }
   flushUI();

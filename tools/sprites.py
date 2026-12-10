@@ -38,6 +38,9 @@ PALETTE = {
     'L': '#6f7cb8',  # lavanda sombra
     's': '#aab0bc',  # gris canon
     'S': '#787e8c',  # gris sombra
+    'e': '#f8d030',  # amarillo pikachu
+    'E': '#c8a018',  # amarillo sombra
+    'h': '#e84838',  # mejillas
 }
 
 W = H = 32
@@ -369,6 +372,79 @@ def blastoise():
 
 # ------------------------------------------------------------------ genericos
 
+# ---------------------------------------------------------------- linea electrica
+
+def pikachu():
+    g = G()
+    # cola en rayo subiendo por la derecha (base marron)
+    g.rect(21, 21, 24, 23, 'c')
+    g.rect(23, 16, 26, 21, 'e')
+    g.rect(23, 14, 29, 16, 'e')
+    g.rect(26, 7, 29, 14, 'e')
+    g.rect(24, 3, 30, 7, 'e')
+    # orejas largas en punta, abiertas hacia arriba
+    for i in range(9):
+        w = 4 if i < 7 else 3
+        g.rect(7 - i // 2, 7 - i, 7 - i // 2 + w - 1, 7 - i, 'e')
+        g.rect(18 + i // 2 - (w - 4), 7 - i, 21 + i // 2, 7 - i, 'e')
+    # cabeza + cuerpo
+    g.disk(14, 12, 8.6, 6.8, 'e', 'E')
+    g.disk(14, 23, 6.6, 6.0, 'e', 'E')
+    # brazos
+    g.rect(6, 19, 8, 21, 'e')
+    g.rect(20, 19, 22, 21, 'e')
+    # patas
+    g.rect(8, 27, 11, 30, 'e')
+    g.rect(17, 27, 20, 30, 'e')
+    g.outline()
+    # puntas negras de las orejas (dos filas de arriba; la cola empieza mas abajo)
+    for y in (0, 1):
+        for x in range(W):
+            if g.g[y][x] != '.':
+                g.g[y][x] = 'k'
+    # mejillas rojas
+    g.rect(7, 13, 9, 14, 'h'); g.rect(19, 13, 21, 14, 'h')
+    g.toes(9, 30); g.toes(18, 30)
+    g.eye(9, 9); g.eye(17, 9)
+    g.px(14, 13, 'k')  # nariz
+    g.smile(14, 15)
+    return g.rows()
+
+
+def raichu():
+    g = G()
+    # cola larga y fina terminada en rayo
+    g.rect(21, 25, 26, 26, 'C')
+    g.rect(26, 20, 27, 25, 'C')
+    g.rect(27, 15, 28, 20, 'C')
+    g.disk(28.5, 9, 2.8, 4.6, 'f')
+    g.rect(29, 13, 30, 15, 'f')
+    # orejas anchas curvadas
+    g.disk(5, 4.5, 3.0, 4.4, 'c', 'C')
+    g.disk(23, 4.5, 3.0, 4.4, 'c', 'C')
+    # cabeza + cuerpo
+    g.disk(14, 11.5, 9.0, 7.2, 'o', 'O')
+    g.disk(14, 22.5, 7.4, 6.6, 'o', 'O')
+    # brazos
+    g.rect(5, 18, 7, 21, 'c')
+    g.rect(21, 18, 23, 21, 'c')
+    # patas
+    g.rect(7, 27, 11, 30, 'c')
+    g.rect(17, 27, 21, 30, 'c')
+    g.outline()
+    # interior de las orejas
+    g.disk(5, 4, 1.4, 2.6, 'f'); g.disk(23, 4, 1.4, 2.6, 'f')
+    # barriga crema
+    g.disk(14, 23, 4.8, 4.2, 'y', 'Y')
+    # mejillas amarillas
+    g.rect(7, 13, 9, 14, 'f'); g.rect(19, 13, 21, 14, 'f')
+    g.toes(9, 30); g.toes(19, 30)
+    g.eye(9, 8); g.eye(17, 8)
+    g.px(14, 12, 'k')  # nariz
+    g.smile(14, 14)
+    return g.rows()
+
+
 def egg():
     g = G()
     g.disk(16, 17, 8.6, 11.0, 'y', 'Y')
@@ -515,6 +591,8 @@ SPRITES = {
     "SQUIRTLE": squirtle(),
     "WARTORTLE": wartortle(),
     "BLASTOISE": blastoise(),
+    "PIKACHU": pikachu(),
+    "RAICHU": raichu(),
     "ICON_FOOD": icon_food(),
     "ICON_PLAY": icon_play(),
     "ICON_LIGHT": icon_light(),
@@ -538,6 +616,8 @@ ANCHORS = {
     "SQUIRTLE":   dict(eyeRow=5, eyeL=8, eyeR=16, mouthRow=11, mouthCol=12, body='b'),
     "WARTORTLE":  dict(eyeRow=6, eyeL=7, eyeR=15, mouthRow=12, mouthCol=11, body='l'),
     "BLASTOISE":  dict(eyeRow=6, eyeL=11, eyeR=19, mouthRow=12, mouthCol=15, body='N'),
+    "PIKACHU":    dict(eyeRow=9, eyeL=9, eyeR=17, mouthRow=15, mouthCol=14, body='e'),
+    "RAICHU":     dict(eyeRow=8, eyeL=9, eyeR=17, mouthRow=14, mouthCol=14, body='o'),
 }
 
 
@@ -599,9 +679,12 @@ SPECIES_META = {
     "SQUIRTLE":   ("TYPE_AGUA", "SP_WARTORTLE", 16, 5),
     "WARTORTLE":  ("TYPE_AGUA", "SP_BLASTOISE", 36, 6),
     "BLASTOISE":  ("TYPE_AGUA", "-1", 0, 7),
+    "PIKACHU":    ("TYPE_ELECTRICO", "SP_RAICHU", 30, 5),
+    "RAICHU":     ("TYPE_ELECTRICO", "-1", 0, 6),
 }
 
-ACCENT = {"TYPE_FUEGO": '#e8503a', "TYPE_PLANTA": '#3c8a4c', "TYPE_AGUA": '#4f93c4'}
+ACCENT = {"TYPE_FUEGO": '#e8503a', "TYPE_PLANTA": '#3c8a4c', "TYPE_AGUA": '#4f93c4',
+          "TYPE_ELECTRICO": '#b89408'}
 
 UI_COLORS = {
     'UI_BG_DAY': '#f2efe1', 'UI_BG_NIGHT': '#141828',
@@ -620,7 +703,7 @@ def emit_c(path="species.h"):
     out.append(f"#define SPRITE_W {W}\n#define SPRITE_H {H}\n\n")
     for name, hexcol in UI_COLORS.items():
         out.append(f"#define {name} 0x{rgb565(hexcol):04X}  // {hexcol}\n")
-    out.append("\nenum ElementType : uint8_t { TYPE_FUEGO, TYPE_PLANTA, TYPE_AGUA };\n\n")
+    out.append("\nenum ElementType : uint8_t { TYPE_FUEGO, TYPE_PLANTA, TYPE_AGUA, TYPE_ELECTRICO };\n\n")
     ids = list(SPECIES_META)
     out.append("enum : int8_t {\n")
     for i, name in enumerate(ids):

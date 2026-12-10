@@ -17,7 +17,7 @@
 #define UI_BAR_BAD 0xEA87  // #e8503a
 #define UI_WHITE 0xFFFF  // #ffffff
 
-enum ElementType : uint8_t { TYPE_FUEGO, TYPE_PLANTA, TYPE_AGUA };
+enum ElementType : uint8_t { TYPE_FUEGO, TYPE_PLANTA, TYPE_AGUA, TYPE_ELECTRICO };
 
 enum : int8_t {
   SP_CHARMANDER = 0,
@@ -29,6 +29,8 @@ enum : int8_t {
   SP_SQUIRTLE,
   SP_WARTORTLE,
   SP_BLASTOISE,
+  SP_PIKACHU,
+  SP_RAICHU,
   NUM_SPECIES
 };
 
@@ -74,6 +76,9 @@ static inline uint16_t spriteColor(char ch) {
     case 'L': return 0x6BF7;  // #6f7cb8
     case 's': return 0xAD97;  // #aab0bc
     case 'S': return 0x7BF1;  // #787e8c
+    case 'e': return 0xFE86;  // #f8d030
+    case 'E': return 0xCD03;  // #c8a018
+    case 'h': return 0xEA47;  // #e84838
     default: return 0;
   }
 }
@@ -393,6 +398,76 @@ static const char* const SPR_BLASTOISE[32] = {  // 32x32
   ".......kkkkkk......kkkkkk.......",
 };
 
+static const char* const SPR_PIKACHU[32] = {  // 32x32
+  "....kkk...............kkk.......",
+  "....kkkk.............kkkk.......",
+  ".....keek...........keek........",
+  ".....keek...........keekkkkkkkk.",
+  "......keek.........keek.keeeeek.",
+  "......keek.........keek.keeeeek.",
+  ".......keekkkkkkkkkeek..keeeeek.",
+  ".......keeeeeeeeeeeeek..kkeeeek.",
+  "........keeeeeeeeeeek.....keek..",
+  ".......kekwkeeeeekwkek....keek..",
+  "......keewkkeeeeewkkeEk...keek..",
+  "......keekkkeeeeekkkEEk...keek..",
+  "......keekkkeeeeekkkEEk...keek..",
+  "......khhheeeekeeeehhhk...keek..",
+  "......khhheeeeeeeeehhhkkkkeeek..",
+  ".......keeekeeeeekeEEk.keeeeek..",
+  "........keeekkkkkEEEk..keeekkk..",
+  ".........keeEEeEEEEk...keek.....",
+  "..........keeeeeeek....keek.....",
+  "......kkk.keeeeeeek.kkkeeek.....",
+  "......keekeeeeeeeeekeeeeeek.....",
+  "......kkeeeeeeeeeeeEeeeeekk.....",
+  "........keeeeeeeeeeEEccck.......",
+  "........keeeeeeeeeeEEkkkk.......",
+  "........keeeeeeeeeeEk...........",
+  "........keeeeeeeeeEEk...........",
+  ".........keeeeeeeEEk............",
+  "........keeeeEeEEeeek...........",
+  "........keeekkEkkeeek...........",
+  "........keek..k..keek...........",
+  "........kkkk.....kkkk...........",
+  "................................",
+};
+
+static const char* const SPR_RAICHU[32] = {  // 32x32
+  "................................",
+  "....kkk...............kkk.......",
+  "...kcfck.............kcfck......",
+  "...kfffk.............kfffk......",
+  "...kfffk.............kfffk......",
+  "...kfffk...kkkkkkk...kfffk..kk..",
+  "...kcfck.kkoooooookk.kcfck.kffk.",
+  "...kcccokoooooooooookoccckkffffk",
+  "....kkCookwkoooookwkooCkk.kffffk",
+  "......koowkkooooowkkoOk...kffffk",
+  "......kookkkoooookkkOOk...kffffk",
+  "......kookkkoooookkkoOk...kffffk",
+  "......koooooookooooooOk....kffk.",
+  "......kfffooooooooofffk.....kfk.",
+  "......kfffokoooookofffk......kk.",
+  ".......kooookkkkkooOOk.....kkkk.",
+  ".......kkooooooooOOOkk.....kk...",
+  ".........koooooooook.......kk...",
+  ".....kkk.koooooooook.kkk...kk...",
+  ".....kcckooooyyyooookcck...kk...",
+  ".....kccoooyyyyyyyooOcck..kCk...",
+  ".....kkcooyyyyyyyyyOOckk..kk....",
+  ".......kooyyyyyyyyYOOk....kk....",
+  ".......kooyyyyyyyyYOOk....kk....",
+  ".......kooyyyyyyyyYOOk....kk....",
+  "........koyyyyyyyYYOOCkkkkCk....",
+  "........kooyyYYYYYOOOCkkkkk.....",
+  ".......kccccoYYYOcccck..........",
+  ".......kcccckOOOkcccck..........",
+  ".......kccck.kkk.kccck..........",
+  ".......kkkkk.....kkkkk..........",
+  "................................",
+};
+
 static const char* const SPR_ICON_FOOD[16] = {  // 16x16
   "................",
   "................",
@@ -641,6 +716,8 @@ static const Species SPECIES[NUM_SPECIES] = {
   { "SQUIRTLE", TYPE_AGUA, SPR_SQUIRTLE, 5, SP_WARTORTLE, 16, 5, 8, 16, 11, 12, 0x7E3D, 0x4C98 },
   { "WARTORTLE", TYPE_AGUA, SPR_WARTORTLE, 6, SP_BLASTOISE, 36, 6, 7, 15, 12, 11, 0x9D5C, 0x4C98 },
   { "BLASTOISE", TYPE_AGUA, SPR_BLASTOISE, 7, -1, 0, 6, 11, 19, 12, 15, 0x3B74, 0x4C98 },
+  { "PIKACHU", TYPE_ELECTRICO, SPR_PIKACHU, 5, SP_RAICHU, 30, 9, 9, 17, 15, 14, 0xFE86, 0xBCA1 },
+  { "RAICHU", TYPE_ELECTRICO, SPR_RAICHU, 6, -1, 0, 8, 9, 17, 14, 14, 0xF427, 0xBCA1 },
 };
 
 static const int8_t STARTERS[] = { SP_CHARMANDER, SP_BULBASAUR, SP_SQUIRTLE };
